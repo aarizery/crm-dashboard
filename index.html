@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Atlasio CRM — Relationship Intelligence Platform</title>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ═══════════════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">A</div>
+      <div class="logo-name">Atlasio</div>
+    </div>
+    <div class="logo-sub">CRM Intelligence</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Workspace</div>
+    <div class="nav-item active" data-view="dashboard" onclick="setView('dashboard')">
+      <span class="nav-icon">⬡</span> Dashboard
+    </div>
+    <div class="nav-item" data-view="pipeline" onclick="setView('pipeline')">
+      <span class="nav-icon">◫</span> Pipeline
+    </div>
+    <div class="nav-section">Actions</div>
+    <div class="nav-item" data-view="overdue" onclick="setView('overdue')">
+      <span class="nav-icon">◷</span> Follow-ups
+      <span class="nav-badge" id="overdue-badge">5</span>
+    </div>
+    <div class="nav-item" onclick="toggleChat()">
+      <span class="nav-icon">✦</span> ARIA Chat
+      <span class="nav-badge amber">AI</span>
+    </div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" data-view="settings" onclick="setView('settings')">
+      <span class="nav-icon">⚙</span> Settings
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-av">AE</div>
+      <div>
+        <div class="user-name">Aariz Ery</div>
+        <div class="user-role">Founder & CEO</div>
+      </div>
+    </div>
+    <div class="ai-status">
+      <div class="ai-dot" id="ai-status-dot"></div>
+      <span id="ai-status-label">AI not connected</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ════════════════════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-breadcrumb">
+      <span>Atlasio CRM</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="view-name">Dashboard</span>
+    </div>
+    <div class="topbar-search">
+      <span class="search-icon">⌕</span>
+      <input type="text" placeholder="Search contacts, companies, deals…"/>
+    </div>
+    <div class="topbar-actions">
+      <span id="topbar-date" style="font-size:11px;color:var(--text3)"></span>
+      <div class="notif-btn"><span>🔔</span><div class="notif-pip"></div></div>
+      <button class="topbar-btn primary" onclick="toggleChat()">✦ Ask ARIA</button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+    <div class="content-area">
+
+      <!-- ══ DASHBOARD VIEW ══ -->
+      <div class="view active" id="view-dashboard">
+
+        <!-- KPIs -->
+        <div class="kpi-strip">
+          <div class="kpi-card" style="--kpi-accent:var(--accent)">
+            <div class="kpi-label">Pipeline Value</div>
+            <div class="kpi-val" id="kpi-pipeline">—</div>
+            <div class="kpi-delta up">↑ 18% vs last quarter</div>
+            <div class="kpi-icon">💼</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:var(--green)">
+            <div class="kpi-label">Avg Health Score</div>
+            <div class="kpi-val" id="kpi-health">—</div>
+            <div class="kpi-delta up">↑ 4pts this month</div>
+            <div class="kpi-icon">❤</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:var(--red)">
+            <div class="kpi-label">Overdue Follow-ups</div>
+            <div class="kpi-val" id="kpi-overdue">—</div>
+            <div class="kpi-delta warn">⚠ Action required</div>
+            <div class="kpi-icon">⏰</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:var(--green)">
+            <div class="kpi-label">Active Partners</div>
+            <div class="kpi-val" id="kpi-partners">—</div>
+            <div class="kpi-delta up">↑ 1 this quarter</div>
+            <div class="kpi-icon">🤝</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:var(--accent2)">
+            <div class="kpi-label">Active Deals</div>
+            <div class="kpi-val" id="kpi-active">—</div>
+            <div class="kpi-delta up">↑ 2 this month</div>
+            <div class="kpi-icon">◈</div>
+          </div>
+        </div>
+
+        <!-- ARIA Intel Bar -->
+        <div class="intel-bar">
+          <div id="intel-content" style="display:contents">
+            <div class="intel-loading" style="grid-column:1/-1">✦ Loading ARIA pipeline intelligence…</div>
+          </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dash-grid">
+          <!-- Revenue Chart -->
+          <div class="card" style="grid-column:1/3">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="card-title-icon">📈</span> Revenue Trend & Forecast</div>
+                <div class="card-subtitle">Monthly pipeline revenue across all contacts · $K</div>
+              </div>
+              <div class="card-actions">
+                <button class="card-btn">YTD</button>
+                <button class="card-btn">Export</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap" style="height:200px"><canvas id="revenueChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Activity Feed -->
+          <div class="card" style="grid-row:1/3">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="card-title-icon">⚡</span> Live Activity</div>
+                <div class="card-subtitle">Recent interactions across pipeline</div>
+              </div>
+            </div>
+            <div id="activity-feed" class="feed-list"></div>
+          </div>
+
+          <!-- Pipeline Donut -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="card-title-icon">◉</span> Stage Distribution</div>
+                <div class="card-subtitle">Value by pipeline stage · $K</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap" style="height:200px"><canvas id="pipelineChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Funnel -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="card-title-icon">▽</span> Pipeline Funnel</div>
+                <div class="card-subtitle">Conversion by stage</div>
+              </div>
+            </div>
+            <div id="funnel-rows" class="funnel-stages"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PIPELINE VIEW ══ -->
+      <div class="view" id="view-pipeline">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Pipeline</div>
+            <div class="page-sub">10 contacts · $1.02M total pipeline value</div>
+          </div>
+          <button class="topbar-btn primary">+ Add Contact</button>
+        </div>
+        <div class="kanban-board" id="kanban-board"></div>
+      </div>
+
+      <!-- ══ FOLLOW-UPS VIEW ══ -->
+      <div class="view" id="view-overdue">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Overdue Follow-ups</div>
+            <div class="page-sub">Contacts not reached in 14+ days — ARIA can draft outreach instantly</div>
+          </div>
+          <button class="topbar-btn primary" onclick="toggleChat()">✦ Ask ARIA for strategy</button>
+        </div>
+        <div class="overdue-list" id="overdue-list"></div>
+      </div>
+
+      <!-- ══ SETTINGS VIEW ══ -->
+      <div class="view" id="view-settings">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Settings</div>
+            <div class="page-sub">Configure your ARIA AI connection and workspace</div>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-card">
+            <h3>✦ ARIA API Connection</h3>
+            <p>Connect your Anthropic API key to enable ARIA — your AI relationship intelligence assistant. Powers email drafting, next-action recommendations, and pipeline analysis.</p>
+            <div class="setting-input-row">
+              <input type="password" class="setting-input" id="settings-api-input" placeholder="sk-ant-api03-…"/>
+              <button class="setting-save" onclick="saveApiKey(false)">Connect</button>
+            </div>
+            <div class="setting-status" id="settings-status"></div>
+          </div>
+          <div class="setting-card">
+            <h3>◈ Workspace</h3>
+            <p>Atlasio Capital Partners — Technology Strategy & Operations portfolio. 10 active contacts across APAC, EMEA, and Africa.</p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2)"><span>Total contacts</span><span style="color:var(--text)">10</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2)"><span>Pipeline value</span><span style="color:var(--green)">$1,020,000</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2)"><span>Regions</span><span style="color:var(--text)">APAC, EMEA, Africa</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2)"><span>AI model</span><span style="color:var(--accent)">Claude Sonnet 4</span></div>
+            </div>
+          </div>
+          <div class="setting-card how-it-works">
+            <h3>How ARIA Works</h3>
+            <div class="how-step">
+              <div class="how-num">1</div>
+              <div class="how-text"><strong>Contact context is structured</strong> — each contact's name, company, role, stage, health score, last contact date, deal value, and activity history is compiled into a structured context object.</div>
+            </div>
+            <div class="how-step">
+              <div class="how-num">2</div>
+              <div class="how-text"><strong>ARIA receives a task prompt</strong> — when you click "Draft Follow-up" or "Next Action", a prompt is built that combines the contact context with a specific instruction, sent directly to Claude via the Anthropic API.</div>
+            </div>
+            <div class="how-step">
+              <div class="how-num">3</div>
+              <div class="how-text"><strong>Structured output is rendered</strong> — for next actions, Claude returns JSON that the dashboard renders as a formatted action card. For emails, it returns plain text displayed in the output panel.</div>
+            </div>
+            <div class="how-step">
+              <div class="how-num">4</div>
+              <div class="how-text"><strong>The chat agent has full pipeline awareness</strong> — ARIA's system prompt includes summary data on all 10 contacts, so it can answer strategic questions about the whole pipeline, not just individual contacts.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+
+    <!-- ══ ARIA CHAT PANEL ══ -->
+    <div class="chat-panel" id="chat-panel">
+      <div class="chat-header">
+        <div class="chat-logo">✦</div>
+        <div>
+          <div class="chat-title">ARIA</div>
+          <div class="chat-sub">Relationship Intelligence Assistant</div>
+        </div>
+        <button class="chat-close" onclick="closeChat()">✕</button>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-area">
+        <div class="chat-suggestions">
+          <div class="suggestion-chip" onclick="useSuggestion('Who needs the most urgent follow-up?')">Who needs follow-up?</div>
+          <div class="suggestion-chip" onclick="useSuggestion('What is the biggest opportunity in my pipeline right now?')">Top opportunity</div>
+          <div class="suggestion-chip" onclick="useSuggestion('Draft a follow-up email for Michael Oduya at Lagos Capital Alliance')">Draft for Michael</div>
+          <div class="suggestion-chip" onclick="useSuggestion('Give me a strategic overview of my EMEA pipeline')">EMEA overview</div>
+        </div>
+        <div class="chat-form">
+          <textarea id="chat-input" rows="1" placeholder="Ask ARIA anything about your pipeline…"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /main -->
+
+<!-- ══ CONTACT DETAIL PANEL ════════════════════════════════════════════════════ -->
+<div class="overlay" id="overlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detail-panel"></div>
+
+<!-- ══ API KEY MODAL ════════════════════════════════════════════════════════════ -->
+<div class="modal-bg" id="api-modal">
+  <div class="modal">
+    <div class="modal-icon">✦</div>
+    <div class="modal-title">Connect ARIA</div>
+    <div class="modal-sub">
+      Add your Anthropic API key to activate ARIA — your AI relationship intelligence assistant. ARIA can draft personalised emails, recommend next actions, and analyse your entire pipeline in seconds.
+    </div>
+    <input type="password" class="modal-input" id="modal-api-input" placeholder="sk-ant-api03-…" autocomplete="off"/>
+    <div class="modal-btns">
+      <button class="modal-btn primary" onclick="saveApiKey(true)">Connect ARIA →</button>
+      <button class="modal-btn ghost" onclick="skipModal()">Skip for now</button>
+    </div>
+    <div class="modal-note">
+      Your API key is stored locally in your browser and sent directly to Anthropic's API — never to any third-party server.
+      Get a free key at <strong>console.anthropic.com</strong>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
